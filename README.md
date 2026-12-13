@@ -1,130 +1,71 @@
-<p align="center">
-  <img width="512" height="740" alt="mathapp_logo" src="https://github.com/user-attachments/assets/d134df16-e4c8-453f-8f12-3685a8690186" />
-</p>
+# MathAI
 
+A web application that helps students and teachers generate curriculum-aware maths word problems. Users can select a country, grade, language, topic and optional learning objective, then generate and review questions with an AI model.
 
-## MathAI
+## Features
 
-**Course:** 159333 Programming Project &mdash; Dr. Surangika Ranathunga  
-**Mission:** Help teachers and students generate curriculum-aware math word problems that respect the selected grade, country, language, topic, and preferred LLM.
+- Generate maths word problems from curriculum selections or a custom prompt.
+- Choose between Qwen, Google Gemini and OpenAI model integrations.
+- Register and sign in with JWT authentication.
+- Save generated questions to a personal history and submit feedback.
+- Load curriculum learning objectives from the included spreadsheet.
 
----
+## Technology
 
-## About
+- **Backend:** Python, Flask, Flask RESTful, Flask-JWT-Extended
+- **Data:** SQLite and OpenPyXL
+- **AI integrations:** Qwen, Google Gemini and OpenAI
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap and KaTeX
+- **Development server:** Node.js, Express and http-proxy-middleware
 
-The Math App helps students and teachers generate curriculum-aware math questions by grade, language, country, topic, and model. Our aim is to make practice fast, consistent, and accessible.
+## Repository layout
 
----
+- `backend/` — Flask API, authentication, database helpers and model adapters
+- `backend/data/maths LOs.xlsx` — curriculum learning objectives imported at startup
+- `frontend/` — static application pages, styles, scripts and assets
+- `frontend/frontend-server/` — Express server for the frontend and API proxy
 
-## Team & Roles
+## Run locally
 
-- **Dinuka Yohan** &mdash; Backend Developer  
-  Implemented Flask endpoints, authentication logic, question generation workflow and Qwen LLM.
-- **Sunera Hewage** &mdash; Backend Developer  
-  Integrated Gemini LLM.
-- **Benul Santhush** &mdash; Database & Model Integration  
-  Designed the SQLite schema, Excel importer, and OpenAI ChatGPT adapter.
-- **Vimukthi Wepitiyage** &mdash; Frontend Developer  
-  Crafted the core UI, filter flows, and generation/review experiences.
-- **Kavish Ratnayaka** &mdash; Frontend Developer  
-  Delivered responsive layouts, auth screens, and UX polish.
+You need Python, Node.js and npm installed. Start the backend and frontend in separate terminals.
 
----
+### 1. Start the backend
 
-## Tech Stack
-
-- **Languages:** Python, JavaScript, HTML, CSS, SQL
-- **Backend:** Flask, Flask-JWT-Extended, SQLite, OpenPyXL
-- **LLM Integrations:** Hugging Face Transformers (Qwen3 0.6B), Google Gemini, OpenAI GPT-4o mini
-- **Frontend:** Bootstrap 5, vanilla JS, KaTeX
-- **Tooling & Runtime:** Node.js + Express dev server, JWT auth, CORS, WAL-mode SQLite
-
----
-
-## Project Structure
-
-backend/ # Flask API, LLM adapters, SQLite DB + Excel importer
-frontend/ # Static UI (HTML/CSS/JS) + assets
-frontend/frontend-server/ # Express dev server + proxy
-backend/data/maths LOs.xlsx # Curriculum objectives imported on startup
-
-
----
-
-## Backend Setup & Run
+From the repository root:
 
 ```bash
+python -m venv backend/.venv
+source backend/.venv/bin/activate
+pip install -r backend/requirements.txt
 cd backend
-
-# 1. Create & activate virtualenv
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS/Linux
-source .venv/bin/activate
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. (Optional) Configure API keys – see below.
-
-# 4. Launch Flask app (SQLite DB + Excel import happen automatically)
 python app.py
+```
 
+The API runs at `http://127.0.0.1:8080`. The backend imports the learning objectives spreadsheet and creates its SQLite database when it starts.
 
-The API listens on http://127.0.0.1:8080.
+### 2. Configure model access
 
+Set the key for the provider you want to use before starting the backend:
+
+```bash
+export GEMINI_API_KEY="your-key"
+export OPENAI_API_KEY="your-key"
+```
+
+Gemini also accepts `GOOGLE_API_KEY`. Qwen runs through the local Transformers integration and may download its model the first time it is selected.
+
+### 3. Start the frontend
+
+In a second terminal, from the repository root:
+
+```bash
 cd frontend/frontend-server
-npm install              # Installs Express + proxy middleware
-node server.js           # Serves static UI on http://localhost:3000
+npm install
+node server.js
+```
 
+Open `http://localhost:3000`. The Express server serves the frontend and proxies API requests to the Flask server.
 
-The Express dev server proxies /api calls to the Flask backend.
+## Project note
 
-If you would rather open the static pages directly (without Express), launch frontend/index.html in a browser and ensure CORS remains enabled in Flask.
-
-Environment Variables
-Variable	Purpose	Example
-GEMINI_API_KEY	Required for Google Gemini requests (backend/gemini.py)	export GEMINI_API_KEY=your-key
-OPENAI_API_KEY	Required for OpenAI GPT requests (backend/llm_openai.py)	export OPENAI_API_KEY=your-key
-GEMINI_MODEL	Optional override (default gemini-2.5-flash)	export GEMINI_MODEL=gemini-1.5-flash
-GEMINI_TEMPERATURE	Optional temperature tweak (default 0.7)	export GEMINI_TEMPERATURE=0.5
-GEMINI_MAX_OUTPUT_TOKENS	Optional minimum output tokens (default floor 512)	export GEMINI_MAX_OUTPUT_TOKENS=768
-Set Environment Variables
-
-Set Environment Variables
-Windows PowerShell
-
-setx GEMINI_API_KEY "your-key-here"
-setx OPENAI_API_KEY "your-key-here"
-# Re-open the terminal or run $env:GEMINI_API_KEY="your-key-here" for the current session.
-
-
-macOS / Linux
-
-export GEMINI_API_KEY="your-key-here"
-export OPENAI_API_KEY="your-key-here"
-# Optionally add the lines to ~/.bashrc or ~/.zshrc
-
-
-Hugging Face (Qwen Model)
-
-# Optional: authenticate if the model requires gated access
-huggingface-cli login
-
-# Model + tokenizer download automatically when you first run the backend.
-
-
-Quick Test Workflow
-Start the Flask backend (python app.py).
-Start the frontend dev server (node server.js).
-Visit http://localhost:3000, register/sign in, choose filters, and generate a math problem.
-Switch models between Qwen, Gemini, and OpenAI to compare outputs.
-Review history at /history.html, submit thumbs-up/down feedback, or clear entries.
-Additional Notes
-The Excel file backend/data/maths LOs.xlsx is loaded once at startup; ensure it exists or update the path before first run.
-SQLite DB (backend/app.db) is created automatically with WAL and foreign-key enforcement.
-JWT secret is currently set for development (dev-secret-change-me) inside backend/app.py; replace in production.
-When deploying, expose only the Flask API; the frontend can be hosted from any static host pointing at the backend URL.
-
-Happy teaching and learning! ✨
+This is a university capstone project. Review the development configuration and security settings before using it in a production environment.
